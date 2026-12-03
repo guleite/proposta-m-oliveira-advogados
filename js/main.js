@@ -5,31 +5,62 @@
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 
-  /* ---------- Hero: vidro canelado ---------- */
-  const flutes = $('.hero__flutes');
-  const fio = $('.hero__fio');
-  function montaFlutes() {
-    const largura = window.innerWidth;
-    const total = largura < 620 ? 7 : largura < 900 ? 10 : 16;
-    const ficam = largura < 900 ? Math.round(total * 0.43) : Math.round(total * 0.5625); // parte esquerda permanece atrás do texto
-    flutes.innerHTML = '';
-    for (let i = 0; i < total; i++) {
-      const s = document.createElement('span');
-      if (i < ficam) s.className = 'fica';
-      else { s.className = 'recolhe'; s.style.setProperty('--i', i - ficam); }
-      flutes.appendChild(s);
-    }
-    if (fio) fio.style.left = (ficam / total * 100) + '%';
+  /* ---------- Hero: cortina canelada + lente que segue o mouse ---------- */
+  const hero = $('.hero');
+  const cortina = $('.hero__cortina');
+  const lente = $('.hero__lente');
+  const foto = $('.hero__foto');
+
+  // cortina de abertura: as caneluras se abrem do centro para as bordas
+  const nFlutes = window.innerWidth < 620 ? 8 : window.innerWidth < 900 ? 12 : 18;
+  const centro = (nFlutes - 1) / 2;
+  for (let i = 0; i < nFlutes; i++) {
+    const s = document.createElement('span');
+    s.style.setProperty('--d', Math.abs(i - centro).toFixed(1));
+    cortina.appendChild(s);
   }
-  montaFlutes();
-  let ultimaLargura = window.innerWidth;
-  window.addEventListener('resize', () => {
-    // só remonta ao cruzar um breakpoint, para não reiniciar a animação
-    const w = window.innerWidth;
-    const faixa = v => (v < 620 ? 0 : v < 900 ? 1 : 2);
-    if (faixa(w) !== faixa(ultimaLargura)) montaFlutes();
-    ultimaLargura = w;
-  });
+  const fimCortina = reduz ? 0 : 550 + Math.ceil(centro) * 70 + 1150;
+  setTimeout(() => { cortina.remove(); hero.classList.add('is-pronto'); }, Math.max(0, fimCortina - 500));
+
+  // lente: acompanha o mouse com suavidade; em telas de toque, passeia sozinha
+  const larguraLente = () => lente.getBoundingClientRect().width || 200;
+  const temMouse = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  let alvo = window.innerWidth * 0.62 - larguraLente() / 2;
+  let atual = alvo;
+  let usandoMouse = false;
+  let heroVisivel = true;
+  lente.style.setProperty('--x', atual + 'px');
+
+  if (!reduz) {
+    if (temMouse) {
+      hero.addEventListener('pointermove', e => {
+        if (e.pointerType !== 'mouse') return;
+        usandoMouse = true;
+        alvo = e.clientX - larguraLente() / 2;
+      });
+      hero.addEventListener('pointerleave', () => { usandoMouse = false; });
+    }
+    new IntersectionObserver(([e]) => { heroVisivel = e.isIntersecting; }).observe(hero);
+
+    const inicio = performance.now();
+    const passo = agora => {
+      if (heroVisivel) {
+        if (!usandoMouse) {
+          // passeio lento entre 20% e 80% da largura
+          const t = (agora - inicio) / 1000;
+          const w = window.innerWidth;
+          alvo = w * (0.5 + 0.3 * Math.sin(t * 0.22 + 0.4)) - larguraLente() / 2;
+        }
+        atual += (alvo - atual) * 0.075;
+        lente.style.setProperty('--x', atual.toFixed(1) + 'px');
+        // a cidade desliza levemente no sentido oposto, dando profundidade
+        const desloc = ((atual + larguraLente() / 2) / window.innerWidth - 0.5) * -18;
+        foto.style.transform = `translate3d(${desloc.toFixed(2)}px, 0, 0)`;
+      }
+      requestAnimationFrame(passo);
+    };
+    requestAnimationFrame(passo);
+  }
 
   /* ---------- Cabeçalho ---------- */
   const topo = $('#topo');
