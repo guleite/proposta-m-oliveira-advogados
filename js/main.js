@@ -5,13 +5,12 @@
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 
-  /* ---------- Hero: cortina canelada + lente que segue o mouse ---------- */
+  /* ---------- Hero: cortina canelada de abertura ---------- */
   const hero = $('.hero');
   const cortina = $('.hero__cortina');
-  const lente = $('.hero__lente');
   const foto = $('.hero__foto');
 
-  // cortina de abertura: as caneluras se abrem do centro para as bordas
+  // as caneluras se abrem do centro para as bordas e saem de cena
   const nFlutes = window.innerWidth < 620 ? 8 : window.innerWidth < 900 ? 12 : 18;
   const centro = (nFlutes - 1) / 2;
   for (let i = 0; i < nFlutes; i++) {
@@ -19,47 +18,20 @@
     s.style.setProperty('--d', Math.abs(i - centro).toFixed(1));
     cortina.appendChild(s);
   }
-  const fimCortina = reduz ? 0 : 550 + Math.ceil(centro) * 70 + 1150;
-  setTimeout(() => { cortina.remove(); hero.classList.add('is-pronto'); }, Math.max(0, fimCortina - 500));
+  setTimeout(() => cortina.remove(), reduz ? 0 : 550 + Math.ceil(centro) * 70 + 1200);
 
-  // lente: acompanha o mouse com suavidade; em telas de toque, passeia sozinha
-  const larguraLente = () => lente.getBoundingClientRect().width || 200;
-  const temMouse = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-  let alvo = window.innerWidth * 0.62 - larguraLente() / 2;
-  let atual = alvo;
-  let usandoMouse = false;
-  let heroVisivel = true;
-  lente.style.setProperty('--x', atual + 'px');
-
-  if (!reduz) {
-    if (temMouse) {
-      hero.addEventListener('pointermove', e => {
-        if (e.pointerType !== 'mouse') return;
-        usandoMouse = true;
-        alvo = e.clientX - larguraLente() / 2;
-      });
-      hero.addEventListener('pointerleave', () => { usandoMouse = false; });
-    }
-    new IntersectionObserver(([e]) => { heroVisivel = e.isIntersecting; }).observe(hero);
-
-    const inicio = performance.now();
-    const passo = agora => {
-      if (heroVisivel) {
-        if (!usandoMouse) {
-          // passeio lento entre 20% e 80% da largura
-          const t = (agora - inicio) / 1000;
-          const w = window.innerWidth;
-          alvo = w * (0.5 + 0.3 * Math.sin(t * 0.22 + 0.4)) - larguraLente() / 2;
-        }
-        atual += (alvo - atual) * 0.075;
-        lente.style.setProperty('--x', atual.toFixed(1) + 'px');
-        // a cidade desliza levemente no sentido oposto, dando profundidade
-        const desloc = ((atual + larguraLente() / 2) / window.innerWidth - 0.5) * -18;
-        foto.style.transform = `translate3d(${desloc.toFixed(2)}px, 0, 0)`;
-      }
-      requestAnimationFrame(passo);
+  // profundidade sutil: a cidade acompanha levemente o mouse
+  if (!reduz && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    let alvo = 0, atual = 0, rodando = false;
+    const anima = () => {
+      atual += (alvo - atual) * 0.06;
+      foto.style.transform = `translate3d(${atual.toFixed(2)}px, 0, 0)`;
+      if (Math.abs(alvo - atual) > 0.05) requestAnimationFrame(anima); else rodando = false;
     };
-    requestAnimationFrame(passo);
+    hero.addEventListener('pointermove', e => {
+      alvo = (e.clientX / window.innerWidth - 0.5) * -16;
+      if (!rodando) { rodando = true; requestAnimationFrame(anima); }
+    });
   }
 
   /* ---------- Cabeçalho ---------- */

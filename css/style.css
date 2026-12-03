@@ -91,13 +91,12 @@ p { margin: 0; }
 .topo__menu { display: none; background: none; border: 0; width: 44px; height: 44px; padding: 10px; }
 .topo__menu span { display: block; height: 1.5px; background: var(--ouro-claro); margin: 6px 0; transition: transform .3s, opacity .3s; }
 
-/* ---------- Hero: Recife inteira + lente de vidro canelado ---------- */
+/* ---------- Hero: Recife em tela cheia ---------- */
 .hero {
   position: relative; min-height: max(680px, 100svh);
   color: var(--branco); background: var(--tinta);
   overflow: hidden; isolation: isolate;
   display: flex; align-items: flex-end;
-  --lw: clamp(150px, 15vw, 260px);
 }
 .hero__foto { position: absolute; inset: -2% -3%; z-index: -3; will-change: transform; }
 .hero__foto img {
@@ -124,29 +123,6 @@ p { margin: 0; }
   animation-delay: calc(.55s + var(--d) * 70ms);
 }
 @keyframes cortina-abre { to { transform: scaleX(0); opacity: 0; } }
-
-/* a coluna de vidro que fica: segue o mouse e deixa a cidade canelada por onde passa */
-.hero__lente {
-  position: absolute; top: 0; bottom: 0; left: 0; z-index: -1; width: var(--lw);
-  transform: translate3d(var(--x, 60vw), 0, 0);
-  backdrop-filter: blur(7px) saturate(1.4) brightness(1.15);
-  -webkit-backdrop-filter: blur(7px) saturate(1.4) brightness(1.15);
-  background:
-    repeating-linear-gradient(90deg,
-      rgba(255,255,255,.20) 0px, rgba(255,255,255,.05) 5px, rgba(255,255,255,0) 10px,
-      rgba(12,27,43,.22) 17px, rgba(12,27,43,.05) 20px, rgba(255,255,255,.14) 22px);
-  box-shadow: inset 1px 0 0 rgba(231,211,161,.55), inset -1px 0 0 rgba(231,211,161,.55);
-  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 16%, #000 100%);
-          mask-image: linear-gradient(180deg, transparent 0%, #000 16%, #000 100%);
-  opacity: 0; transition: opacity 1.2s ease;
-  will-change: transform; pointer-events: none;
-}
-.hero__lente::after { /* reflexo vertical de luz, como na quina de um vidro */
-  content: ""; position: absolute; top: 0; bottom: 0; left: 18%; width: 2px;
-  background: linear-gradient(180deg, transparent 10%, rgba(255,255,255,.55) 45%, rgba(231,211,161,.3) 70%, transparent 95%);
-  filter: blur(.5px);
-}
-.hero.is-pronto .hero__lente { opacity: 1; }
 
 .hero__local {
   position: absolute; right: var(--gutter); top: 50%; z-index: 1;
@@ -541,7 +517,6 @@ p { margin: 0; }
   .topo__logo { position: relative; z-index: 2; }
   .topo__logo img { height: 40px; }
 
-  .hero { --lw: clamp(96px, 26vw, 150px); }
   .hero__local { display: none; }
   .hero__foto img { object-position: 64% 40%; }
   .hero::before { background:
